@@ -290,3 +290,9 @@
 - **Component Scope:** `stale-reanchor-interaction`
 - **Verification Detail:** Thread created_at remains unchanged while offset positions update.
 - **Status:** PASS (100% verified)
+
+### Audit Check #049 (Cycle 3) — Verify atomic rollback of batch sync operations on integrity error
+- **Timestamp:** `2026-11-29 11:07:05 +0300`
+- **Component Scope:** `batch-sync-atomic`
+- **Verification Detail:** All database operations execute inside transaction.atomic() to guarantee consistency.
+- **Status:** PASS (100% verified)
