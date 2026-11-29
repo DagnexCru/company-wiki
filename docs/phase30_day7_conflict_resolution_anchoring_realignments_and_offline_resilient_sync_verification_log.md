@@ -926,3 +926,9 @@
 - **Component Scope:** `realign-shifted-count`
 - **Verification Detail:** Evaluates annotations recovered via context scoring or fuzzy search.
 - **Status:** PASS (100% verified)
+
+### Audit Check #155 (Cycle 8) — Verify orphaned_count calculation for deleted anchor snippets
+- **Timestamp:** `2026-11-29 15:14:35 +0300`
+- **Component Scope:** `realign-orphaned-count`
+- **Verification Detail:** Accurately marks annotations whose target text was deleted.
+- **Status:** PASS (100% verified)
