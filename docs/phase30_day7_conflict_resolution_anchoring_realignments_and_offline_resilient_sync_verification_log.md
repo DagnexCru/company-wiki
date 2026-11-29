@@ -1154,3 +1154,9 @@
 - **Component Scope:** `reanchor-context-resample`
 - **Verification Detail:** Recalculates anchor_context_before and anchor_context_after from current content.
 - **Status:** PASS (100% verified)
+
+### Audit Check #193 (Cycle 10) — Verify intact_count calculation for exact matching annotations
+- **Timestamp:** `2026-11-29 16:43:18 +0300`
+- **Component Scope:** `realign-intact-count`
+- **Verification Detail:** Evaluates match_confidence == 1.0 at unchanged offsets.
+- **Status:** PASS (100% verified)
