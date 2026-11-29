@@ -602,3 +602,9 @@
 - **Component Scope:** `drawer-realign-toast`
 - **Verification Detail:** Renders clear breakdown with 5-second auto-dismiss.
 - **Status:** PASS (100% verified)
+
+### Audit Check #101 (Cycle 5) — Verify rose colored orphaned badge styling in dark and light themes
+- **Timestamp:** `2026-11-29 13:08:29 +0300`
+- **Component Scope:** `drawer-orphaned-chip`
+- **Verification Detail:** Uses rose-100 / rose-950/70 styling with anchor icon.
+- **Status:** PASS (100% verified)
