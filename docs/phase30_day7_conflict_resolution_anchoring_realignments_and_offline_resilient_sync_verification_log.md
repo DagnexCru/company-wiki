@@ -878,3 +878,9 @@
 - **Component Scope:** `offline-resolve-status`
 - **Verification Detail:** Marks annotation resolved upon batch sync execution.
 - **Status:** PASS (100% verified)
+
+### Audit Check #147 (Cycle 7) — Audit network retry exponential backoff for batch sync failures
+- **Timestamp:** `2026-11-29 14:55:54 +0300`
+- **Component Scope:** `network-retry-backoff`
+- **Verification Detail:** Prevents server thundering herd on network reconnection.
+- **Status:** PASS (100% verified)
