@@ -1142,3 +1142,9 @@
 - **Component Scope:** `batch-sync-client-id-map`
 - **Verification Detail:** Successfully translates client_ids in parent relationships for subsequent replies.
 - **Status:** PASS (100% verified)
+
+### Audit Check #191 (Cycle 10) — Validate reanchor endpoint validates offsets against document length
+- **Timestamp:** `2026-11-29 16:38:38 +0300`
+- **Component Scope:** `reanchor-offset-bounds`
+- **Verification Detail:** Rejects out-of-range offsets with 400 Bad Request.
+- **Status:** PASS (100% verified)
