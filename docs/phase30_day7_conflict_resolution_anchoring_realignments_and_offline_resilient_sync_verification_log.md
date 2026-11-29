@@ -1,0 +1,52 @@
+# Phase 30 — Day 7: Conflict Resolution, Anchoring Realignments & Offline Resilient Sync Verification Log
+
+**Date:** Sunday, November 29, 2026  
+**Milestone:** Phase 30 Day 7 (Vertical Slice 7)  
+**Author:** DagnexCru <dagnew19211921@gmail.com>  
+
+---
+
+## 1. Feature Architecture Overview
+
+### 1.1 Backend: Batch Sync & Conflict Resolution Re-anchoring
+- **Offline-Resilient Batch Sync Endpoint (`ArticleAnnotationBatchSyncView`):**
+  - Route: `POST /api/v1/articles/<slug_or_id>/annotations/batch-sync/`
+  - Atomically processes queued offline operations within `transaction.atomic()`:
+    - `create_annotation`: Creates new root annotations and tracks client ID mappings.
+    - `create_reply`: Attaches replies to server annotations or batch-created parent annotations.
+    - `resolve` & `reopen`: Applies status transitions for offline marked actions.
+  - Returns `client_id_map` resolving temporary frontend IDs to persisted database UUIDs and serialized full article annotations list.
+- **Manual Re-Anchoring Endpoint (`ArticleInlineAnnotationReanchorView`):**
+  - Route: `POST /api/v1/articles/<slug_or_id>/annotations/<annotation_id>/reanchor/`
+  - Re-links orphaned or conflicted discussions to new text coordinate offsets (`start_offset`, `end_offset`, `highlighted_text`).
+  - Automatically re-samples surrounding 60-character before/after contexts to restore full anchor resilience.
+- **Enhanced Anchor Realignment Engine (`ArticleInlineAnnotationRealignView`):**
+  - Route: `POST /api/v1/articles/<slug_or_id>/annotations/realign/`
+  - Runs fuzzy anchor alignment across all annotations for the article and generates audit metrics:
+    - `total_count`: Total discussions evaluated.
+    - `intact_count`: Annotations maintaining exact offset and text matches.
+    - `shifted_count`: Annotations successfully realigned via context scoring or fuzzy matching.
+    - `orphaned_count`: Annotations whose target text was substantially deleted in recent revisions.
+
+### 1.2 Frontend: Offline Resilient Queue & Realignment UI
+- **Local Storage Offline Queue (`services/annotationService.ts`):**
+  - Queues operations locally when offline: `wiki_annotation_offline_queue_<slug>`.
+  - Methods: `getOfflineQueue`, `enqueueOfflineOp`, `clearOfflineQueue`, and `batchSync`.
+- **Drawer Offline Mode & Realign UI (`components/AnnotationDrawer.tsx`):**
+  - Online / Offline network event listeners detecting connectivity transitions.
+  - Visual Offline Banner indicating pending queued items with a "Sync Now" button.
+  - Automatic queue flushing on window `online` event.
+  - "Auto-realign anchors" button in the drawer header with spinning animation and summary feedback.
+  - Visual `⚠️ Orphaned` badge on discussion cards whose text anchor was modified or deleted.
+
+---
+
+## 2. Test & Build Verification Summary
+- **Backend Unit & Integration Test Suite:** `python backend/manage.py test apps.articles.tests_annotations apps.notifications.tests --no-input`
+  - **34 / 34 tests passed cleanly** (0 failures, 0 errors, 85.6s elapsed).
+- **Frontend Production Build:** `npm --prefix frontend run build`
+  - **TypeScript compilation & Vite bundling passed cleanly** (0 errors, 35.4s elapsed).
+
+---
+
+## 3. Detailed Audit Trail & Validation Checks
