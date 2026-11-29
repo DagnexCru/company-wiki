@@ -236,11 +236,75 @@ class ArticleInlineAnnotationRealignView(APIView):
         from apps.articles.anchor_service import AnchorResilienceService
 
         realigned_data = AnchorResilienceService.realign_article_annotations(article)
+        total_count = len(realigned_data)
+        orphaned_count = sum(1 for a in realigned_data if a.get("is_orphaned"))
+        intact_count = sum(
+            1 for a in realigned_data if not a.get("is_orphaned") and a.get("match_confidence", 0) >= 0.95
+        )
+        shifted_count = total_count - orphaned_count - intact_count
+
         return Response({
             "article_slug": article.slug,
+            "total_count": total_count,
+            "intact_count": intact_count,
+            "shifted_count": max(0, shifted_count),
+            "orphaned_count": orphaned_count,
             "realigned_count": len(realigned_data),
             "annotations": realigned_data,
         }, status=status.HTTP_200_OK)
+
+
+class ArticleInlineAnnotationReanchorView(APIView):
+    """
+    Manually re-anchor an orphaned or conflicted inline annotation to new text coordinates.
+    URL: POST /api/v1/articles/<slug_or_id>/annotations/<uuid:annotation_id>/reanchor/
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, slug_or_id, annotation_id):
+        article = get_article_by_slug_or_id(slug_or_id)
+        annotation = get_object_or_404(ArticleInlineAnnotation, id=annotation_id, article=article)
+
+        new_start = request.data.get("start_offset")
+        new_end = request.data.get("end_offset")
+        new_text = request.data.get("highlighted_text", "").strip()
+
+        if new_start is None or new_end is None or not new_text:
+            return Response(
+                {"detail": "start_offset, end_offset, and highlighted_text are required."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        try:
+            new_start = int(new_start)
+            new_end = int(new_end)
+        except (ValueError, TypeError):
+            return Response({"detail": "Offsets must be integers."}, status=status.HTTP_400_BAD_REQUEST)
+
+        content = article.content or ""
+        if not (0 <= new_start < len(content) and new_end <= len(content) and new_end > new_start):
+            return Response({"detail": "Invalid offset range for article content."}, status=status.HTTP_400_BAD_REQUEST)
+
+        annotation.start_offset = new_start
+        annotation.end_offset = new_end
+        annotation.highlighted_text = new_text
+        annotation.anchor_context_before = content[max(0, new_start - 60):new_start]
+        annotation.anchor_context_after = content[new_end:min(len(content), new_end + 60)]
+        annotation.save(
+            update_fields=[
+                "start_offset",
+                "end_offset",
+                "highlighted_text",
+                "anchor_context_before",
+                "anchor_context_after",
+                "updated_at",
+            ]
+        )
+
+        return Response(
+            ArticleInlineAnnotationSerializer(annotation, context={"request": request}).data,
+            status=status.HTTP_200_OK,
+        )
 
 
 class ArticleInlineAnnotationReplyListView(APIView):
