@@ -14,6 +14,10 @@ import {
   Clock,
   AlertTriangle,
   Share2,
+  RefreshCw,
+  Wifi,
+  WifiOff,
+  Anchor,
 } from "lucide-react";
 import { annotationService } from "../services/annotationService";
 import type {
@@ -67,6 +71,11 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isTestingWebhook, setIsTestingWebhook] = useState<boolean>(false);
   const [webhookStatus, setWebhookStatus] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState<boolean>(navigator.onLine);
+  const [offlineCount, setOfflineCount] = useState<number>(0);
+  const [isSyncingOffline, setIsSyncingOffline] = useState<boolean>(false);
+  const [realignStatus, setRealignStatus] = useState<string | null>(null);
+  const [isRealigning, setIsRealigning] = useState<boolean>(false);
   const typingTimerRef = React.useRef<{ [annId: string]: any }>({});
 
   // Fetch discussion velocity metrics on open
@@ -77,6 +86,59 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
       .then((data) => setMetrics(data))
       .catch((err) => console.debug("Metrics fetch error:", err));
   }, [isOpen, articleSlug, annotations]);
+
+  // Monitor offline queue and online connectivity
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      handleSyncOfflineQueue();
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener("online", handleOnline);
+    window.addEventListener("offline", handleOffline);
+
+    const queue = annotationService.getOfflineQueue(articleSlug);
+    setOfflineCount(queue.length);
+
+    return () => {
+      window.removeEventListener("online", handleOnline);
+      window.removeEventListener("offline", handleOffline);
+    };
+  }, [articleSlug]);
+
+  const handleSyncOfflineQueue = async () => {
+    const queue = annotationService.getOfflineQueue(articleSlug);
+    if (queue.length === 0) return;
+    try {
+      setIsSyncingOffline(true);
+      await annotationService.batchSync(articleSlug, queue);
+      annotationService.clearOfflineQueue(articleSlug);
+      setOfflineCount(0);
+      setRealignStatus(`Synced ${queue.length} offline operation(s)`);
+      setTimeout(() => setRealignStatus(null), 4000);
+    } catch (err) {
+      console.error("Batch sync failed:", err);
+    } finally {
+      setIsSyncingOffline(false);
+    }
+  };
+
+  const handleRealignAnchors = async () => {
+    try {
+      setIsRealigning(true);
+      const res = await annotationService.realign(articleSlug);
+      setRealignStatus(
+        `Realigned: ${res.intact_count} intact, ${res.shifted_count} shifted, ${res.orphaned_count} orphaned`
+      );
+      setTimeout(() => setRealignStatus(null), 5000);
+    } catch (err) {
+      setRealignStatus("Failed to realign anchors");
+      setTimeout(() => setRealignStatus(null), 4000);
+    } finally {
+      setIsRealigning(false);
+    }
+  };
 
   const isStale = (createdAt: string) => {
     return Date.now() - new Date(createdAt).getTime() > 48 * 3600 * 1000;
@@ -292,14 +354,63 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={handleRealignAnchors}
+                disabled={isRealigning}
+                title="Auto-realign fuzzy text anchors across revisions"
+                className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`w-4 h-4 ${
+                    isRealigning ? "animate-spin text-indigo-600" : ""
+                  }`}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
           </div>
+
+          {/* Offline Sync Status Banner */}
+          {(!isOnline || offlineCount > 0) && (
+            <div className="flex items-center justify-between p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200/70 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200">
+              <div className="flex items-center gap-1.5">
+                {!isOnline ? (
+                  <WifiOff className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                ) : (
+                  <Wifi className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                )}
+                <span>
+                  {!isOnline ? "Working Offline" : "Online"} &bull;{" "}
+                  {offlineCount} pending action{offlineCount !== 1 ? "s" : ""}
+                </span>
+              </div>
+              {offlineCount > 0 && isOnline && (
+                <button
+                  type="button"
+                  onClick={handleSyncOfflineQueue}
+                  disabled={isSyncingOffline}
+                  className="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold text-[10px] hover:bg-amber-700 cursor-pointer disabled:opacity-50"
+                >
+                  {isSyncingOffline ? "Syncing..." : "Sync Now"}
+                </button>
+              )}
+            </div>
+          )}
+
+          {/* Realign Feedback Toast */}
+          {realignStatus && (
+            <div className="text-[10px] p-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 animate-in fade-in">
+              {realignStatus}
+            </div>
+          )}
 
           {/* Discussion Velocity & Resolution Metrics Card */}
           {metrics && (
@@ -519,6 +630,14 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
                     </span>
 
                     <div className="flex items-center gap-1.5">
+                      {ann.is_orphaned && (
+                        <span
+                          className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300"
+                          title="Anchor text modified or missing in current revision"
+                        >
+                          <Anchor className="w-2.5 h-2.5" /> Orphaned
+                        </span>
+                      )}
                       {!isResolved && isStale(ann.created_at) && (
                         <span
                           className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300"
