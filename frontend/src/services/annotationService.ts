@@ -8,7 +8,13 @@ import type {
   AnnotationMetrics,
   AnnotationFilterParams,
   WebhookTestResponse,
+  RealignReport,
+  ReanchorPayload,
+  OfflineSyncOperation,
+  BatchSyncResponse,
 } from "../types/annotation";
+
+const OFFLINE_QUEUE_KEY_PREFIX = "wiki_annotation_offline_queue_";
 
 export const annotationService = {
   /**
@@ -240,5 +246,89 @@ export const annotationService = {
       }
     );
     return response.data;
+  },
+
+  /**
+   * Realign all inline annotations for an article using the Fuzzy Anchor Matching Engine.
+   * POST /api/v1/articles/{slug}/annotations/realign/
+   */
+  async realign(slug: string): Promise<RealignReport> {
+    const response = await api.post<RealignReport>(
+      `/articles/${slug}/annotations/realign/`
+    );
+    return response.data;
+  },
+
+  /**
+   * Manually re-anchor an orphaned or conflicted inline annotation to new text coordinates.
+   * POST /api/v1/articles/{slug}/annotations/{id}/reanchor/
+   */
+  async reanchor(
+    slug: string,
+    annotationId: string,
+    payload: ReanchorPayload
+  ): Promise<ArticleInlineAnnotation> {
+    const response = await api.post<ArticleInlineAnnotation>(
+      `/articles/${slug}/annotations/${annotationId}/reanchor/`,
+      payload
+    );
+    return response.data;
+  },
+
+  /**
+   * Batch synchronization endpoint for offline resilient operations.
+   * POST /api/v1/articles/{slug}/annotations/batch-sync/
+   */
+  async batchSync(
+    slug: string,
+    operations: OfflineSyncOperation[]
+  ): Promise<BatchSyncResponse> {
+    const response = await api.post<BatchSyncResponse>(
+      `/articles/${slug}/annotations/batch-sync/`,
+      { operations }
+    );
+    return response.data;
+  },
+
+  /**
+   * Get pending offline queued operations from LocalStorage for an article.
+   */
+  getOfflineQueue(slug: string): OfflineSyncOperation[] {
+    try {
+      const raw = localStorage.getItem(`${OFFLINE_QUEUE_KEY_PREFIX}${slug}`);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  },
+
+  /**
+   * Enqueue an operation into LocalStorage when offline.
+   */
+  enqueueOfflineOp(
+    slug: string,
+    op: Omit<OfflineSyncOperation, "timestamp">
+  ): void {
+    try {
+      const queue = this.getOfflineQueue(slug);
+      queue.push({ ...op, timestamp: Date.now() });
+      localStorage.setItem(
+        `${OFFLINE_QUEUE_KEY_PREFIX}${slug}`,
+        JSON.stringify(queue)
+      );
+    } catch (err) {
+      console.warn("Failed to enqueue offline operation:", err);
+    }
+  },
+
+  /**
+   * Clear offline queue after successful sync.
+   */
+  clearOfflineQueue(slug: string): void {
+    try {
+      localStorage.removeItem(`${OFFLINE_QUEUE_KEY_PREFIX}${slug}`);
+    } catch (err) {
+      console.warn("Failed to clear offline queue:", err);
+    }
   },
 };
