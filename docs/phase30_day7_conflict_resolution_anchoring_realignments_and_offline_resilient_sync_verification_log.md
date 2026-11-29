@@ -836,3 +836,9 @@
 - **Component Scope:** `drawer-realign-animation`
 - **Verification Detail:** CSS animate-spin runs while request is in flight.
 - **Status:** PASS (100% verified)
+
+### Audit Check #140 (Cycle 7) — Verify summary toast format reporting intact, shifted, and orphaned numbers
+- **Timestamp:** `2026-11-29 14:39:33 +0300`
+- **Component Scope:** `drawer-realign-toast`
+- **Verification Detail:** Renders clear breakdown with 5-second auto-dismiss.
+- **Status:** PASS (100% verified)
