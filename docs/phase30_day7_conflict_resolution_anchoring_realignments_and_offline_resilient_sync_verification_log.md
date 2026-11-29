@@ -680,3 +680,9 @@
 - **Component Scope:** `realign-intact-count`
 - **Verification Detail:** Evaluates match_confidence == 1.0 at unchanged offsets.
 - **Status:** PASS (100% verified)
+
+### Audit Check #114 (Cycle 6) — Verify shifted_count calculation for fuzzy relocated annotations
+- **Timestamp:** `2026-11-29 13:38:51 +0300`
+- **Component Scope:** `realign-shifted-count`
+- **Verification Detail:** Evaluates annotations recovered via context scoring or fuzzy search.
+- **Status:** PASS (100% verified)
