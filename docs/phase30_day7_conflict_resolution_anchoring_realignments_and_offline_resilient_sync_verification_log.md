@@ -392,3 +392,9 @@
 - **Component Scope:** `chained-reply-batch`
 - **Verification Detail:** Successfully processes 3-level deep reply trees in single batch operation.
 - **Status:** PASS (100% verified)
+
+### Audit Check #066 (Cycle 3) — Test offline resolution status update queued and committed
+- **Timestamp:** `2026-11-29 11:46:46 +0300`
+- **Component Scope:** `offline-resolve-status`
+- **Verification Detail:** Marks annotation resolved upon batch sync execution.
+- **Status:** PASS (100% verified)
