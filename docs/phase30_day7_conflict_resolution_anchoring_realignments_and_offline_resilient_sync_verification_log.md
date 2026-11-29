@@ -188,3 +188,9 @@
 - **Component Scope:** `reanchor-offset-bounds`
 - **Verification Detail:** Rejects out-of-range offsets with 400 Bad Request.
 - **Status:** PASS (100% verified)
+
+### Audit Check #032 (Cycle 2) — Verify surrounding 60-char context resampling on manual re-anchor
+- **Timestamp:** `2026-11-29 10:27:23 +0300`
+- **Component Scope:** `reanchor-context-resample`
+- **Verification Detail:** Recalculates anchor_context_before and anchor_context_after from current content.
+- **Status:** PASS (100% verified)
