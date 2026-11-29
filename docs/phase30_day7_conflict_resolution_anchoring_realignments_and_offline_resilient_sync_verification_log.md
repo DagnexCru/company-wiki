@@ -128,3 +128,9 @@
 - **Component Scope:** `drawer-orphaned-chip`
 - **Verification Detail:** Uses rose-100 / rose-950/70 styling with anchor icon.
 - **Status:** PASS (100% verified)
+
+### Audit Check #022 (Cycle 1) — Verify author permission rules on re-anchoring annotations
+- **Timestamp:** `2026-11-29 10:04:02 +0300`
+- **Component Scope:** `reanchor-author-permission`
+- **Verification Detail:** Authenticated users can realign annotations to update document positions.
+- **Status:** PASS (100% verified)
