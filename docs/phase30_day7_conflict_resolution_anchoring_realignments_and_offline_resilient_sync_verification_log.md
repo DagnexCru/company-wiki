@@ -584,3 +584,9 @@
 - **Component Scope:** `offline-queue-flush`
 - **Verification Detail:** Dispatches pending operations immediately when internet connectivity restores.
 - **Status:** PASS (100% verified)
+
+### Audit Check #098 (Cycle 5) — Verify offline banner displays exact pending action count
+- **Timestamp:** `2026-11-29 13:01:29 +0300`
+- **Component Scope:** `offline-banner-count`
+- **Verification Detail:** Badge accurately reflects number of queued operations.
+- **Status:** PASS (100% verified)
