@@ -644,3 +644,9 @@
 - **Component Scope:** `network-retry-backoff`
 - **Verification Detail:** Prevents server thundering herd on network reconnection.
 - **Status:** PASS (100% verified)
+
+### Audit Check #108 (Cycle 5) — Verify stale status evaluation remains valid after re-anchoring
+- **Timestamp:** `2026-11-29 13:24:50 +0300`
+- **Component Scope:** `stale-reanchor-interaction`
+- **Verification Detail:** Thread created_at remains unchanged while offset positions update.
+- **Status:** PASS (100% verified)
