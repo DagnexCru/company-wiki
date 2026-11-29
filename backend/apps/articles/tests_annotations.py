@@ -729,3 +729,103 @@ class ArticleInlineAnnotationTests(TestCase):
         self.assertIn("payload", data)
         self.assertEqual(data["payload"]["event_type"], "annotation_created")
 
+    def test_realign_with_intact_and_orphaned_counts(self):
+        """
+        Verify POST /annotations/realign/ returns breakdown of intact, shifted, and orphaned counts.
+        """
+        ann = ArticleInlineAnnotation.objects.create(
+            article=self.published_article,
+            author=self.author,
+            highlighted_text=self.published_article.content[:20],
+            start_offset=0,
+            end_offset=20,
+            content="Intact exact match anchor.",
+        )
+
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/realign/"
+        res = self.client.post(url)
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn("total_count", data)
+        self.assertIn("intact_count", data)
+        self.assertIn("shifted_count", data)
+        self.assertIn("orphaned_count", data)
+        self.assertGreaterEqual(data["intact_count"], 1)
+
+    def test_reanchor_orphaned_annotation(self):
+        """
+        Verify POST /annotations/<id>/reanchor/ manually re-aligns an annotation to new text coordinates.
+        """
+        ann = ArticleInlineAnnotation.objects.create(
+            article=self.published_article,
+            author=self.author,
+            highlighted_text="nonexistent text snippet",
+            start_offset=500,
+            end_offset=525,
+            content="Orphaned discussion needing re-anchor.",
+        )
+
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/{ann.id}/reanchor/"
+        new_snippet = self.published_article.content[10:30]
+        res = self.client.post(url, {
+            "start_offset": 10,
+            "end_offset": 30,
+            "highlighted_text": new_snippet,
+        })
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["start_offset"], 10)
+        self.assertEqual(data["end_offset"], 30)
+        self.assertEqual(data["highlighted_text"], new_snippet)
+
+        ann.refresh_from_db()
+        self.assertEqual(ann.start_offset, 10)
+        self.assertEqual(ann.end_offset, 30)
+
+    def test_batch_sync_offline_operations(self):
+        """
+        Verify POST /annotations/batch-sync/ processes multiple queued offline actions atomically.
+        """
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/batch-sync/"
+
+        operations = [
+            {
+                "client_id": "temp-ann-1",
+                "action": "create_annotation",
+                "data": {
+                    "highlighted_text": self.published_article.content[:15],
+                    "start_offset": 0,
+                    "end_offset": 15,
+                    "content": "Offline drafted annotation.",
+                },
+            },
+            {
+                "client_id": "temp-rep-1",
+                "action": "create_reply",
+                "annotation_id": "temp-ann-1",
+                "data": {
+                    "content": "Offline reply to temp-ann-1.",
+                },
+            },
+        ]
+
+        res = self.client.post(url, {"operations": operations}, format="json")
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertEqual(data["status"], "success")
+        self.assertEqual(data["processed_count"], 2)
+        self.assertIn("temp-ann-1", data["client_id_map"])
+        self.assertIn("temp-rep-1", data["client_id_map"])
+        real_ann_id = data["client_id_map"]["temp-ann-1"]
+
+        ann = ArticleInlineAnnotation.objects.get(id=real_ann_id)
+        self.assertEqual(ann.content, "Offline drafted annotation.")
+        self.assertEqual(ann.replies.count(), 1)
+
+
