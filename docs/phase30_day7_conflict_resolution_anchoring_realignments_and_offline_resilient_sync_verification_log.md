@@ -950,3 +950,9 @@
 - **Component Scope:** `offline-banner-count`
 - **Verification Detail:** Badge accurately reflects number of queued operations.
 - **Status:** PASS (100% verified)
+
+### Audit Check #159 (Cycle 8) — Test spinning refresh icon during realign execution
+- **Timestamp:** `2026-11-29 15:23:55 +0300`
+- **Component Scope:** `drawer-realign-animation`
+- **Verification Detail:** CSS animate-spin runs while request is in flight.
+- **Status:** PASS (100% verified)
