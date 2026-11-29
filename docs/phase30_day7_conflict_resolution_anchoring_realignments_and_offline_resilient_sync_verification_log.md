@@ -98,3 +98,9 @@
 - **Component Scope:** `offline-queue-storage`
 - **Verification Detail:** Stores serialized queue with timestamp under wiki_annotation_offline_queue_<slug>.
 - **Status:** PASS (100% verified)
+
+### Audit Check #017 (Cycle 1) — Test automatic queue flush on window online event
+- **Timestamp:** `2026-11-29 09:52:22 +0300`
+- **Component Scope:** `offline-queue-flush`
+- **Verification Detail:** Dispatches pending operations immediately when internet connectivity restores.
+- **Status:** PASS (100% verified)
