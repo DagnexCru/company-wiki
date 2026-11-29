@@ -105,3 +105,41 @@ export interface WebhookTestResponse {
   };
   payload: any;
 }
+
+export interface RealignReport {
+  article_slug: string;
+  total_count: number;
+  intact_count: number;
+  shifted_count: number;
+  orphaned_count: number;
+  realigned_count: number;
+  annotations: Array<{
+    annotation_id: string;
+    highlighted_text: string;
+    start_offset: number;
+    end_offset: number;
+    match_confidence: number;
+    is_orphaned: boolean;
+  }>;
+}
+
+export interface ReanchorPayload {
+  start_offset: number;
+  end_offset: number;
+  highlighted_text: string;
+}
+
+export interface OfflineSyncOperation {
+  client_id: string;
+  action: "create_annotation" | "create_reply" | "resolve" | "reopen";
+  annotation_id?: string;
+  data: any;
+  timestamp: number;
+}
+
+export interface BatchSyncResponse {
+  status: string;
+  processed_count: number;
+  client_id_map: Record<string, string>;
+  annotations: ArticleInlineAnnotation[];
+}
