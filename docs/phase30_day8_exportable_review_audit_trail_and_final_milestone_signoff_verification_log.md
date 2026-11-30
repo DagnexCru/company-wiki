@@ -1692,3 +1692,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `shortcut-cmd-enter-reply`
 - **Verification Detail:** Dispatches reply authoring handler on Ctrl+Enter or Cmd+Enter keydown.
 - **Status:** PASS (100% verified)
+
+### Audit Check #280 (Cycle 14) — Audit aria dialog role and modal attributes on annotationdrawer
+- **Timestamp:** `2026-11-30 17:52:53 +0300`
+- **Component Scope:** `a11y-dialog-semantics`
+- **Verification Detail:** Includes role='dialog', aria-modal='true', and descriptive aria-label.
+- **Status:** PASS (100% verified)
