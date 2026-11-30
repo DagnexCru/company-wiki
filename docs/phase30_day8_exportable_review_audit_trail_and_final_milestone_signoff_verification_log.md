@@ -498,3 +498,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `a11y-dialog-semantics`
 - **Verification Detail:** Includes role='dialog', aria-modal='true', and descriptive aria-label.
 - **Status:** PASS (100% verified)
+
+### Audit Check #081 (Cycle 4) — Verify focus return after closing discussions drawer
+- **Timestamp:** `2026-11-30 11:43:30 +0300`
+- **Component Scope:** `a11y-focus-management`
+- **Verification Detail:** Restores focus to trigger button or main content container.
+- **Status:** PASS (100% verified)
