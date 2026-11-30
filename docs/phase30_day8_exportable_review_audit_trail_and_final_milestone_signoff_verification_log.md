@@ -1554,3 +1554,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-content-disposition`
 - **Verification Detail:** Sets attachment; filename='<slug>-review-audit.<ext>'.
 - **Status:** PASS (100% verified)
+
+### Audit Check #257 (Cycle 13) — Verify shift+d global keyboard shortcut toggles discussion drawer
+- **Timestamp:** `2026-11-30 17:10:11 +0300`
+- **Component Scope:** `shortcut-shift-d-toggle`
+- **Verification Detail:** Opens drawer when closed and closes when open, ignoring input elements.
+- **Status:** PASS (100% verified)
