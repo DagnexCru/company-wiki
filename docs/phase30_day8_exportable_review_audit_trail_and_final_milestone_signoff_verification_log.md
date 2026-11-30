@@ -1242,3 +1242,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `perf-large-export`
 - **Verification Detail:** Markdown and CSV generation completes in under 45ms.
 - **Status:** PASS (100% verified)
+
+### Audit Check #205 (Cycle 10) — Verify frontend bundle size impact of export utilities
+- **Timestamp:** `2026-11-30 15:33:40 +0300`
+- **Component Scope:** `perf-bundle-size`
+- **Verification Detail:** Vite production bundle size remains well within performance budget.
+- **Status:** PASS (100% verified)
