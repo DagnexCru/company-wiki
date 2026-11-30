@@ -126,6 +126,27 @@ export const ArticleDetailPage: React.FC = () => {
   const [hoveredAnnotationId, setHoveredAnnotationId] = useState<string | null>(null);
   const [showAnnotationDrawer, setShowAnnotationDrawer] = useState<boolean>(false);
 
+  // Global Keyboard shortcut: Shift + D toggles discussions drawer
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.shiftKey && (e.key === "D" || e.key === "d")) {
+        e.preventDefault();
+        setShowAnnotationDrawer((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   const fetchAnnotations = useCallback(async () => {
     if (!slug) return;
     try {
@@ -611,8 +632,8 @@ export const ArticleDetailPage: React.FC = () => {
           {/* Collaborative Discussions & Reviews Drawer Button */}
           <button
             type="button"
-            onClick={() => setShowAnnotationDrawer(true)}
-            title="Open Discussions Drawer"
+            onClick={() => setShowAnnotationDrawer((prev) => !prev)}
+            title="Collaborative discussions and review notes (Shortcut: Shift+D)"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition shadow-2xs cursor-pointer"
           >
             <MessageSquare className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
