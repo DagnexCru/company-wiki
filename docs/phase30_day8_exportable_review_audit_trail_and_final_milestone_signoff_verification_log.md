@@ -1086,3 +1086,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `shortcut-escape-dismiss`
 - **Verification Detail:** Prioritizes closing child export dropdown before parent drawer.
 - **Status:** PASS (100% verified)
+
+### Audit Check #179 (Cycle 9) — Verify ctrl/cmd+enter keyboard shortcut submits threaded reply
+- **Timestamp:** `2026-11-30 14:45:24 +0300`
+- **Component Scope:** `shortcut-cmd-enter-reply`
+- **Verification Detail:** Dispatches reply authoring handler on Ctrl+Enter or Cmd+Enter keydown.
+- **Status:** PASS (100% verified)
