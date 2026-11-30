@@ -331,4 +331,34 @@ export const annotationService = {
       console.warn("Failed to clear offline queue:", err);
     }
   },
+
+  /**
+   * Export comprehensive review audit trail and discussion summaries.
+   * GET /api/v1/articles/{slug}/annotations/export/?format=json|markdown|csv
+   */
+  async exportAuditTrail(
+    slug: string,
+    format: "json" | "markdown" | "csv" = "json"
+  ): Promise<any> {
+    const response = await api.get(`/articles/${slug}/annotations/export/`, {
+      params: { format },
+      responseType: format === "json" ? "json" : "blob",
+    });
+
+    if (format !== "json") {
+      const blob = new Blob([response.data], {
+        type: format === "csv" ? "text/csv" : "text/markdown",
+      });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${slug}-discussion-audit.${format === "csv" ? "csv" : "md"}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    }
+
+    return response.data;
+  },
 };
