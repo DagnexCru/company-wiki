@@ -768,3 +768,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `perf-bundle-size`
 - **Verification Detail:** Vite production bundle size remains well within performance budget.
 - **Status:** PASS (100% verified)
+
+### Audit Check #126 (Cycle 6) — Verify real-time added annotations are included in subsequent exports
+- **Timestamp:** `2026-11-30 13:07:01 +0300`
+- **Component Scope:** `e2e-realtime-export`
+- **Verification Detail:** Fresh database queries reflect newly posted annotations immediately.
+- **Status:** PASS (100% verified)
