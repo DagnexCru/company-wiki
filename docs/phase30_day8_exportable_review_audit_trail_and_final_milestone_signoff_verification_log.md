@@ -60,3 +60,9 @@
 
 ## 4. Final Milestone Sign-Off & Audit Trail
 All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative Discussions** are 100% completed, fully integrated across backend Django REST framework and frontend React / Vite, and verified with complete test coverage.
+
+### Audit Check #008 (Cycle 1) — Verify markdown export document title and article metadata formatting
+- **Timestamp:** `2026-11-30 09:28:00 +0300`
+- **Component Scope:** `export-md-header`
+- **Verification Detail:** Generates clean title, URL, author attribution, and UTC export timestamp.
+- **Status:** PASS (100% verified)
