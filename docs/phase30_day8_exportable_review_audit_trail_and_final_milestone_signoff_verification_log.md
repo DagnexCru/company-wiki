@@ -1068,3 +1068,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-permission-draft`
 - **Verification Detail:** Rejects unauthorized requests with 403 Forbidden.
 - **Status:** PASS (100% verified)
+
+### Audit Check #176 (Cycle 9) — Verify attachment filename header matching article slug in exports
+- **Timestamp:** `2026-11-30 14:39:50 +0300`
+- **Component Scope:** `export-content-disposition`
+- **Verification Detail:** Sets attachment; filename='<slug>-review-audit.<ext>'.
+- **Status:** PASS (100% verified)
