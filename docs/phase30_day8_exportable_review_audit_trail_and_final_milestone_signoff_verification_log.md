@@ -930,3 +930,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-csv-headers`
 - **Verification Detail:** Includes Article Title, Slug, Thread ID, Entry Type, Status, Quote, Content, Author, Created At, Resolved At, Resolved By.
 - **Status:** PASS (100% verified)
+
+### Audit Check #153 (Cycle 8) — Verify entry type distinguishing root annotations from replies in csv
+- **Timestamp:** `2026-11-30 13:57:08 +0300`
+- **Component Scope:** `export-csv-root-vs-reply`
+- **Verification Detail:** Accurately labels root threads vs replies for spreadsheet filtering.
+- **Status:** PASS (100% verified)
