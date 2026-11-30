@@ -102,3 +102,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-json-schema`
 - **Verification Detail:** Returns article metadata, metrics summary, and serialized discussion trees.
 - **Status:** PASS (100% verified)
+
+### Audit Check #015 (Cycle 1) — Verify non-published article drafts require author or reviewer permissions to export
+- **Timestamp:** `2026-11-30 09:40:59 +0300`
+- **Component Scope:** `export-permission-draft`
+- **Verification Detail:** Rejects unauthorized requests with 403 Forbidden.
+- **Status:** PASS (100% verified)
