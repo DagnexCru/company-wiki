@@ -744,3 +744,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `a11y-focus-management`
 - **Verification Detail:** Restores focus to trigger button or main content container.
 - **Status:** PASS (100% verified)
+
+### Audit Check #122 (Cycle 6) — Audit wcag 2.1 aa color contrast compliance across export controls
+- **Timestamp:** `2026-11-30 12:59:36 +0300`
+- **Component Scope:** `a11y-color-contrast`
+- **Verification Detail:** All buttons and dropdown items exceed 4.5:1 contrast in dark and light modes.
+- **Status:** PASS (100% verified)
