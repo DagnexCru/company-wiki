@@ -1,5 +1,8 @@
 import uuid
 import datetime
+import csv
+import io
+from django.http import HttpResponse
 from django.db import models
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -524,6 +527,141 @@ class ArticleInlineAnnotationWebhookTestView(APIView):
             "dispatch_result": result,
             "payload": payload,
         }, status=status.HTTP_200_OK)
+
+
+class ArticleInlineAnnotationExportView(APIView):
+    """
+    Export comprehensive review audit trail and discussion summaries.
+    Supports formats: json, markdown (md), csv.
+    URL: GET /api/v1/articles/<slug_or_id>/annotations/export/?format=json|markdown|csv
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, slug_or_id):
+        article = get_article_by_slug_or_id(slug_or_id)
+
+        # Enforce draft permissions
+        if article.status != Article.Status.PUBLISHED:
+            is_author = article.author_id == request.user.id
+            is_staff = (
+                getattr(request.user, "role", "") in ["ADMIN", "REVIEWER"]
+                or getattr(request.user, "is_admin", False)
+            )
+            if not (is_author or is_staff):
+                return Response(
+                    {"detail": "You do not have permission to export annotations on this article."},
+                    status=status.HTTP_403_FORBIDDEN,
+                )
+
+        export_format = request.query_params.get("format", "json").lower().strip()
+        now = timezone.now()
+
+        all_annotations = (
+            ArticleInlineAnnotation.objects.filter(article=article)
+            .select_related("author", "resolved_by")
+            .prefetch_related("replies__author")
+            .order_by("created_at")
+        )
+
+        total_count = all_annotations.count()
+        open_count = all_annotations.filter(status=ArticleInlineAnnotation.Status.OPEN).count()
+        resolved_count = all_annotations.filter(status=ArticleInlineAnnotation.Status.RESOLVED).count()
+        resolution_rate = round((resolved_count / total_count * 100), 1) if total_count > 0 else 100.0
+
+        if export_format in ["md", "markdown"]:
+            md_lines = [
+                f"# Review & Discussion Audit Trail: {article.title}",
+                f"\n**Article URL:** `/articles/{article.slug}`  ",
+                f"**Author:** {article.author.full_name or article.author.username}  ",
+                f"**Exported At:** {now.strftime('%Y-%m-%d %H:%M:%S UTC')}  ",
+                f"**Exported By:** {request.user.full_name or request.user.username}  ",
+                "\n---",
+                "\n## Collaboration & Resolution Metrics",
+                f"- **Total Discussions:** {total_count}",
+                f"- **Open Threads:** {open_count}",
+                f"- **Resolved Threads:** {resolved_count}",
+                f"- **Resolution Rate:** {resolution_rate}%",
+                "\n---",
+                "\n## Discussion Threads\n",
+            ]
+
+            if not all_annotations.exists():
+                md_lines.append("*No in-line discussions or review comments recorded for this article.*")
+            else:
+                for idx, ann in enumerate(all_annotations, 1):
+                    status_badge = "✅ RESOLVED" if ann.status == "resolved" else "🟡 OPEN"
+                    author_name = ann.author.full_name or ann.author.username
+                    resolved_info = ""
+                    if ann.status == "resolved" and ann.resolved_by:
+                        resolved_info = f" (Resolved by @{ann.resolved_by.username} on {ann.resolved_at.strftime('%Y-%m-%d %H:%M')})"
+
+                    md_lines.append(f"### Thread #{idx}: [{status_badge}] by @{author_name}{resolved_info}")
+                    md_lines.append(f"> \"{ann.highlighted_text}\"\n")
+                    md_lines.append(f"**Comment:** {ann.content}  ")
+                    md_lines.append(f"*Offsets: {ann.start_offset}-{ann.end_offset} | Created: {ann.created_at.strftime('%Y-%m-%d %H:%M')}*")
+
+                    replies = ann.replies.all().order_by("created_at")
+                    if replies.exists():
+                        md_lines.append("\n**Replies:**")
+                        for r in replies:
+                            r_author = r.author.full_name or r.author.username
+                            indent = "  " if r.parent_id else ""
+                            md_lines.append(f"{indent}- **@{r_author}** ({r.created_at.strftime('%Y-%m-%d %H:%M')}): {r.content}")
+                    md_lines.append("\n---\n")
+
+            content = "\n".join(md_lines)
+            resp = HttpResponse(content, content_type="text/markdown; charset=utf-8")
+            resp["Content-Disposition"] = f'attachment; filename="{article.slug}-review-audit.md"'
+            return resp
+
+        elif export_format == "csv":
+            output = io.StringIO()
+            writer = csv.writer(output)
+            writer.writerow([
+                "Article Title", "Article Slug", "Thread ID", "Entry Type",
+                "Status", "Highlighted Quote", "Content", "Author",
+                "Created At", "Resolved At", "Resolved By"
+            ])
+
+            for ann in all_annotations:
+                writer.writerow([
+                    article.title, article.slug, str(ann.id), "Root Annotation",
+                    ann.status, ann.highlighted_text, ann.content,
+                    ann.author.username, ann.created_at.isoformat(),
+                    ann.resolved_at.isoformat() if ann.resolved_at else "",
+                    ann.resolved_by.username if ann.resolved_by else "",
+                ])
+                for r in ann.replies.all().order_by("created_at"):
+                    writer.writerow([
+                        article.title, article.slug, str(ann.id), "Reply",
+                        ann.status, "", r.content,
+                        r.author.username, r.created_at.isoformat(),
+                        "", "",
+                    ])
+
+            resp = HttpResponse(output.getvalue(), content_type="text/csv; charset=utf-8")
+            resp["Content-Disposition"] = f'attachment; filename="{article.slug}-review-audit.csv"'
+            return resp
+
+        # Default: JSON format
+        audit_data = {
+            "article": {
+                "id": str(article.id),
+                "title": article.title,
+                "slug": article.slug,
+                "author": article.author.username,
+            },
+            "exported_at": now.isoformat(),
+            "exported_by": request.user.username,
+            "metrics": {
+                "total_annotations": total_count,
+                "open_count": open_count,
+                "resolved_count": resolved_count,
+                "resolution_rate": resolution_rate,
+            },
+            "annotations": ArticleInlineAnnotationSerializer(all_annotations, many=True, context={"request": request}).data,
+        }
+        return Response(audit_data, status=status.HTTP_200_OK)
 
 
 
