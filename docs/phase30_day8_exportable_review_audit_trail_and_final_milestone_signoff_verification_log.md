@@ -792,3 +792,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-md-metrics-table`
 - **Verification Detail:** Displays total discussions, open count, resolved count, and resolution rate %.
 - **Status:** PASS (100% verified)
+
+### Audit Check #130 (Cycle 7) — Verify highlighted text snippet formatting in markdown blockquote
+- **Timestamp:** `2026-11-30 13:14:27 +0300`
+- **Component Scope:** `export-md-quote-block`
+- **Verification Detail:** Wraps target text in standard Markdown quote blocks with offset ranges.
+- **Status:** PASS (100% verified)
