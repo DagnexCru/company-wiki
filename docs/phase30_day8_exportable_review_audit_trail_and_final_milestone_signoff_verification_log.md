@@ -1398,3 +1398,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-md-quote-block`
 - **Verification Detail:** Wraps target text in standard Markdown quote blocks with offset ranges.
 - **Status:** PASS (100% verified)
+
+### Audit Check #231 (Cycle 12) — Verify nested reply indentation in markdown export output
+- **Timestamp:** `2026-11-30 16:21:55 +0300`
+- **Component Scope:** `export-md-reply-tree`
+- **Verification Detail:** Indents nested replies cleanly with author attribution and timestamp.
+- **Status:** PASS (100% verified)
