@@ -1716,3 +1716,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `download-blob-cleanup`
 - **Verification Detail:** Prevents browser memory leaks by revoking object URLs immediately.
 - **Status:** PASS (100% verified)
+
+### Audit Check #284 (Cycle 14) — Benchmark export generation latency on 1000+ annotations
+- **Timestamp:** `2026-11-30 18:00:18 +0300`
+- **Component Scope:** `perf-large-export`
+- **Verification Detail:** Markdown and CSV generation completes in under 45ms.
+- **Status:** PASS (100% verified)
