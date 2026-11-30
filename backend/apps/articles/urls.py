@@ -28,6 +28,7 @@ from apps.articles.annotation_views import (
     ArticleInlineAnnotationReplyDetailView,
     ArticleInlineAnnotationMetricsView,
     ArticleInlineAnnotationWebhookTestView,
+    ArticleInlineAnnotationExportView,
 )
 from apps.articles.annotation_sync_views import (
     ArticleAnnotationTypingBeaconView,
@@ -58,6 +59,7 @@ urlpatterns = [
     # In-Line Text Annotations & Collaborative Discussions (Phase 30)
     path("<str:slug_or_id>/annotations/", ArticleInlineAnnotationListView.as_view(), name="article-annotations-list"),
     path("<str:slug_or_id>/annotations/metrics/", ArticleInlineAnnotationMetricsView.as_view(), name="article-annotations-metrics"),
+    path("<str:slug_or_id>/annotations/export/", ArticleInlineAnnotationExportView.as_view(), name="article-annotations-export"),
     path("<str:slug_or_id>/annotations/webhook/test/", ArticleInlineAnnotationWebhookTestView.as_view(), name="article-annotations-webhook-test"),
     path("<str:slug_or_id>/annotations/realign/", ArticleInlineAnnotationRealignView.as_view(), name="article-annotations-realign"),
     path("<str:slug_or_id>/annotations/batch-sync/", ArticleAnnotationBatchSyncView.as_view(), name="article-annotations-batch-sync"),
