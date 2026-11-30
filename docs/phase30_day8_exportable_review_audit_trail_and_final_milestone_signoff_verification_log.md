@@ -720,3 +720,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `shortcut-shift-d-toggle`
 - **Verification Detail:** Opens drawer when closed and closes when open, ignoring input elements.
 - **Status:** PASS (100% verified)
+
+### Audit Check #118 (Cycle 6) — Test escape keyboard shortcut closes export dropdown menu or drawer
+- **Timestamp:** `2026-11-30 12:52:10 +0300`
+- **Component Scope:** `shortcut-escape-dismiss`
+- **Verification Detail:** Prioritizes closing child export dropdown before parent drawer.
+- **Status:** PASS (100% verified)
