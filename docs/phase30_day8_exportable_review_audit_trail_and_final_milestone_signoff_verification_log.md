@@ -1740,3 +1740,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `milestone-signoff-review`
 - **Verification Detail:** All 8 vertical slices successfully implemented, tested, and certified.
 - **Status:** PASS (100% verified)
+
+### Audit Check #288 (Cycle 15) — Verify markdown export document title and article metadata formatting
+- **Timestamp:** `2026-11-30 18:07:44 +0300`
+- **Component Scope:** `export-md-header`
+- **Verification Detail:** Generates clean title, URL, author attribution, and UTC export timestamp.
+- **Status:** PASS (100% verified)
