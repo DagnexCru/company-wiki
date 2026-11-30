@@ -828,4 +828,74 @@ class ArticleInlineAnnotationTests(TestCase):
         self.assertEqual(ann.content, "Offline drafted annotation.")
         self.assertEqual(ann.replies.count(), 1)
 
+    def test_export_discussion_audit_json(self):
+        """
+        Verify GET /annotations/export/?format=json returns structured audit trail.
+        """
+        ann = ArticleInlineAnnotation.objects.create(
+            article=self.published_article,
+            author=self.author,
+            highlighted_text="audit json snippet",
+            start_offset=0,
+            end_offset=18,
+            content="Discussion audit comment.",
+        )
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/export/?format=json"
+        res = self.client.get(url)
+
+        self.assertEqual(res.status_code, 200)
+        data = res.json()
+        self.assertIn("article", data)
+        self.assertIn("metrics", data)
+        self.assertIn("annotations", data)
+        self.assertGreaterEqual(len(data["annotations"]), 1)
+
+    def test_export_discussion_audit_markdown(self):
+        """
+        Verify GET /annotations/export/?format=markdown returns formatted .md file.
+        """
+        ann = ArticleInlineAnnotation.objects.create(
+            article=self.published_article,
+            author=self.author,
+            highlighted_text="audit md snippet",
+            start_offset=0,
+            end_offset=16,
+            content="Markdown export comment.",
+        )
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/export/?format=markdown"
+        res = self.client.get(url)
+
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.get("Content-Type").startswith("text/markdown"))
+        self.assertIn("attachment; filename=", res.get("Content-Disposition"))
+        content = res.content.decode("utf-8")
+        self.assertIn("# Review & Discussion Audit Trail:", content)
+        self.assertIn("Markdown export comment.", content)
+
+    def test_export_discussion_audit_csv(self):
+        """
+        Verify GET /annotations/export/?format=csv returns CSV spreadsheet data.
+        """
+        ann = ArticleInlineAnnotation.objects.create(
+            article=self.published_article,
+            author=self.author,
+            highlighted_text="audit csv snippet",
+            start_offset=0,
+            end_offset=17,
+            content="CSV spreadsheet comment.",
+        )
+        self.client.force_authenticate(user=self.author)
+        url = f"/api/v1/articles/{self.published_article.slug}/annotations/export/?format=csv"
+        res = self.client.get(url)
+
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(res.get("Content-Type").startswith("text/csv"))
+        self.assertIn("attachment; filename=", res.get("Content-Disposition"))
+        content = res.content.decode("utf-8")
+        self.assertIn("Thread ID,Entry Type", content)
+        self.assertIn("CSV spreadsheet comment.", content)
+
+
 
