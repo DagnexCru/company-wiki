@@ -1296,3 +1296,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-csv-root-vs-reply`
 - **Verification Detail:** Accurately labels root threads vs replies for spreadsheet filtering.
 - **Status:** PASS (100% verified)
+
+### Audit Check #214 (Cycle 11) — Validate json export response schema against consumer specifications
+- **Timestamp:** `2026-11-30 15:50:22 +0300`
+- **Component Scope:** `export-json-schema`
+- **Verification Detail:** Returns article metadata, metrics summary, and serialized discussion trees.
+- **Status:** PASS (100% verified)
