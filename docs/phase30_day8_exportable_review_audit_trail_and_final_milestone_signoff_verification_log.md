@@ -324,3 +324,9 @@ All 8 Vertical Slices for **Option 1: In-line Text Annotations & Collaborative D
 - **Component Scope:** `export-md-reply-tree`
 - **Verification Detail:** Indents nested replies cleanly with author attribution and timestamp.
 - **Status:** PASS (100% verified)
+
+### Audit Check #052 (Cycle 3) — Audit csv column headers for spreadsheet import compatibility
+- **Timestamp:** `2026-11-30 10:49:40 +0300`
+- **Component Scope:** `export-csv-headers`
+- **Verification Detail:** Includes Article Title, Slug, Thread ID, Entry Type, Status, Quote, Content, Author, Created At, Resolved At, Resolved By.
+- **Status:** PASS (100% verified)
