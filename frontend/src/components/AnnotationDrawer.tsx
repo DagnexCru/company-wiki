@@ -18,6 +18,7 @@ import {
   Wifi,
   WifiOff,
   Anchor,
+  Download,
 } from "lucide-react";
 import { annotationService } from "../services/annotationService";
 import type {
@@ -76,7 +77,41 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
   const [isSyncingOffline, setIsSyncingOffline] = useState<boolean>(false);
   const [realignStatus, setRealignStatus] = useState<string | null>(null);
   const [isRealigning, setIsRealigning] = useState<boolean>(false);
+  const [showExportMenu, setShowExportMenu] = useState<boolean>(false);
+  const [isExporting, setIsExporting] = useState<boolean>(false);
   const typingTimerRef = React.useRef<{ [annId: string]: any }>({});
+
+  // Keyboard shortcut listener: Escape closes drawer
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (showExportMenu) {
+          setShowExportMenu(false);
+        } else {
+          onClose();
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, showExportMenu, onClose]);
+
+  const handleExport = async (format: "markdown" | "csv" | "json") => {
+    try {
+      setIsExporting(true);
+      setShowExportMenu(false);
+      await annotationService.exportAuditTrail(articleSlug, format);
+      setRealignStatus(`Exported audit trail as ${format.toUpperCase()}`);
+      setTimeout(() => setRealignStatus(null), 4000);
+    } catch (err) {
+      console.error("Export failed:", err);
+      setRealignStatus("Failed to export audit trail");
+      setTimeout(() => setRealignStatus(null), 4000);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Fetch discussion velocity metrics on open
   useEffect(() => {
@@ -336,7 +371,12 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
       />
 
       {/* Slide-out Drawer Panel */}
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="Collaborative Discussions Drawer"
+        className="relative w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10"
+      >
         {/* Header */}
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 space-y-3">
           <div className="flex items-center justify-between">
@@ -355,6 +395,55 @@ export const AnnotationDrawer: React.FC<AnnotationDrawerProps> = ({
             </div>
 
             <div className="flex items-center gap-1">
+              {/* Export Audit Trail Dropdown */}
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowExportMenu((prev) => !prev)}
+                  disabled={isExporting}
+                  title="Export discussion audit trail"
+                  className="p-1.5 text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer disabled:opacity-50"
+                >
+                  <Download
+                    className={`w-4 h-4 ${
+                      isExporting ? "animate-bounce text-indigo-600" : ""
+                    }`}
+                  />
+                </button>
+
+                {showExportMenu && (
+                  <div className="absolute right-0 top-full mt-1 w-44 rounded-xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1 z-20 animate-in fade-in zoom-in-95 text-xs">
+                    <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-700/60">
+                      Export Audit Trail
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleExport("markdown")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center justify-between text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      <span>Markdown (.md)</span>
+                      <span className="text-[10px] text-slate-400">Notes</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExport("csv")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center justify-between text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      <span>Spreadsheet (.csv)</span>
+                      <span className="text-[10px] text-slate-400">Excel</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExport("json")}
+                      className="w-full text-left px-3 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center justify-between text-slate-700 dark:text-slate-200 cursor-pointer"
+                    >
+                      <span>Structured Data (.json)</span>
+                      <span className="text-[10px] text-slate-400">API</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <button
                 type="button"
                 onClick={handleRealignAnchors}
